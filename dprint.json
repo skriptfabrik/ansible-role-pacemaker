@@ -1,0 +1,23 @@
+{
+  "$schema": "https://dprint.dev/schemas/v0.json",
+  "lineWidth": 80,
+  "indentWidth": 2,
+  "useTabs": false,
+  "newLineKind": "lf",
+  "json": {
+    "trailingCommas": "never"
+  },
+  "markdown": {
+    "textWrap": "maintain"
+  },
+  "excludes": [
+    "mise.lock",
+    "pyproject.toml"
+  ],
+  "plugins": [
+    "npm:@dprint/json@0.28.3",
+    "npm:@dprint/markdown@0.30.3",
+    "npm:@dprint/toml@0.11.3",
+    "npm:dprint-plugin-yaml@0.6.0"
+  ]
+}

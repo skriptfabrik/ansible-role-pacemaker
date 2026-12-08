@@ -4,12 +4,7 @@ glob_matcher: doublestar
 # from shells/GUIs where mise is not activated. Missing tools are installed.
 templates:
   ansible-lint: mise exec -- uv run ansible-lint --
-  pnpm-exec: mise exec -- pnpm -s exec
-
-commit-msg:
-  jobs:
-    - name: commitlint
-      run: "{pnpm-exec} commitlint --edit {1}"
+  mise: mise exec --
 
 pre-commit:
   parallel: true
@@ -27,6 +22,13 @@ pre-commit:
         - "requirements.yml"
       run: "{ansible-lint} {staged_files}"
 
-    - name: prettier
-      glob: "**/*.{cjs,js,json,md,mjs,yaml,yml}"
-      run: "{pnpm-exec} prettier --check --ignore-unknown {staged_files}"
+    - name: dprint
+      glob: "**/*.{json,md,toml,yaml,yml}"
+      run: "{mise} dprint check --allow-no-files {staged_files}"
+
+# The shared check:commits task checks existing commits (a revision range), not a
+# commit message file, so commit messages are checked before pushing instead.
+pre-push:
+  jobs:
+    - name: check-commits
+      run: mise run check:commits

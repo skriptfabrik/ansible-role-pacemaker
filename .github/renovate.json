@@ -2,6 +2,7 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended",
+    "github>skriptfabrik/shared-mise-tasks",
     ":disableRateLimiting",
     ":gitSignOff",
     ":semanticCommits",
@@ -16,7 +17,6 @@
     "devcontainer",
     "github-actions",
     "mise",
-    "npm",
     "pep621"
   ],
   "customManagers": [
@@ -28,6 +28,15 @@
         "//\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)\\s*\\n\\s*\"version\":\\s*\"(?<currentValue>[^\"]+)\""
       ],
       "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "customType": "regex",
+      "description": "dprint plugins referenced as npm packages",
+      "managerFilePatterns": ["/^dprint\\.json$/"],
+      "matchStrings": [
+        "\"npm:(?<depName>(?:@[^/\"]+/)?[^@\"]+)@(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "npm"
     }
   ],
   "lockFileMaintenance": {
@@ -55,6 +64,13 @@
       "schedule": ["* * * * 0"]
     },
     {
+      "description": "dprint plugins are updated on Sundays",
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["dprint.json"],
+      "addLabels": ["dprint"],
+      "schedule": ["* * * * 0"]
+    },
+    {
       "description": "GitHub Actions are updated on Sundays",
       "matchManagers": ["github-actions"],
       "addLabels": ["github_actions"],
@@ -67,13 +83,6 @@
       "schedule": ["* * * * 0"]
     },
     {
-      "description": "JavaScript dependencies are updated on Mondays once released for a day",
-      "matchManagers": ["npm"],
-      "addLabels": ["javascript"],
-      "minimumReleaseAge": "1 day",
-      "schedule": ["* * * * 1"]
-    },
-    {
       "description": "Python dependencies are updated on Mondays",
       "matchManagers": ["pep621"],
       "addLabels": ["python"],
@@ -84,12 +93,6 @@
       "matchUpdateTypes": ["lockFileMaintenance"],
       "minimumReleaseAge": null,
       "schedule": ["* 0-3 * * 1"]
-    },
-    {
-      "description": "Commitlint npm dependencies are grouped under 'commitlint'",
-      "matchManagers": ["npm"],
-      "matchPackageNames": ["@commitlint/*"],
-      "groupName": "commitlint"
     }
   ]
 }

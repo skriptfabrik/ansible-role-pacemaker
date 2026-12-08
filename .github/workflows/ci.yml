@@ -16,8 +16,8 @@ permissions:
   contents: read
 
 jobs:
-  lint-commit-messages:
-    name: Lint Commit Messages
+  check-commit-messages:
+    name: Check Commit Messages
     if: ${{ github.actor != 'renovate[bot]' && github.actor != 'github-actions[bot]' }}
     runs-on: ubuntu-latest
     permissions:
@@ -30,20 +30,18 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Setup Node.js and pnpm
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+      - name: Setup mise
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          cache: true
+          install: false
 
-      - name: Lint commit messages
-        run: |
-          pnpm -s exec commitlint \
-            --from ${{ github.event.pull_request.head.sha }}~${{ github.event.pull_request.commits }} \
-            --to ${{ github.event.pull_request.head.sha }}
-          echo "Commit messages linting passed"
+      - name: Check commit messages
+        env:
+          MISE_TASK_RUN_AUTO_INSTALL: false
+        run: mise run check:commits ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
 
-  lint-prettier-files:
-    name: Lint Prettier Files
+  check-file-formatting:
+    name: Check File Formatting
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -54,13 +52,22 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup Node.js and pnpm
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+      - name: Setup mise
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          cache: true
+          install_args: dprint
 
-      - name: Lint files with Prettier
-        run: pnpm -s exec prettier --check --ignore-unknown .
+      - name: Restore dprint plugin cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/dprint
+          key: ${{ runner.os }}-dprint-V1-${{ hashFiles('dprint.json') }}
+          restore-keys: ${{ runner.os }}-dprint-V1-
+
+      - name: Check file formatting
+        env:
+          MISE_TASK_RUN_AUTO_INSTALL: false
+        run: mise run check:format
 
   lint-ansible-files:
     name: Lint Ansible Files
