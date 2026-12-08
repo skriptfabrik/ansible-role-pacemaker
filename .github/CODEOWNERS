@@ -17,13 +17,11 @@ requirements.yml        @skriptfabrik/ansible-maintainers
 /.github/               @skriptfabrik/github-actions-maintainers
 
 # Mise tools and configurations
+/.mise/                 @skriptfabrik/mise-maintainers
+dprint.json             @skriptfabrik/mise-maintainers
+lefthook.yml            @skriptfabrik/mise-maintainers
 mise.lock               @skriptfabrik/mise-maintainers
 mise.toml               @skriptfabrik/mise-maintainers
-
-# NPM package files
-package.json            @skriptfabrik/npm-maintainers
-pnpm-lock.yaml          @skriptfabrik/npm-maintainers
-pnpm-workspace.yaml     @skriptfabrik/npm-maintainers
 
 # Pip files
 .python-version         @skriptfabrik/pip-maintainers

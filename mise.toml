@@ -1,19 +1,23 @@
 [settings]
-idiomatic_version_file_enable_tools = ["node", "pnpm", "python"]
+# Loading the check:commits task from git (remote task) is experimental in mise
+experimental = true
+idiomatic_version_file_enable_tools = ["python"]
 
 [env]
-_.path = ["{{config_root}}/node_modules/.bin"]
 _.python.venv = { path = "{{config_root}}/.venv", create = true }
-PNPM_CONFIG_STORE_DIR = "~/.local/share/pnpm/store"
 UV_LINK_MODE = "copy"
 
 [tools]
+dprint = "0.66.2"
 gh = "2.106.1"
+jq = "1.8.2"
+lefthook = "2.3.1"
 uv = "0.13.13"
 
 [tasks.install]
-description = "Install dependencies"
-depends = ["uv-sync", "ansible-install", "pnpm-install"]
+description = "Install dependencies and Git hooks"
+depends = ["uv-sync", "ansible-install"]
+run = "lefthook install"
 
 [tasks.uv-sync]
 description = "Install Python packages"
@@ -26,9 +30,20 @@ depends = ["uv-sync"]
 run = "ansible-galaxy collection install -r requirements.yml"
 sources = ["mise.toml", "requirements.yml"]
 
-[tasks.pnpm-install]
-description = "Install Node.js packages"
-depends = ["uv-sync"]
-run = "pnpm install"
-sources = ["mise.toml", "package.json", "pnpm-lock.yaml"]
-outputs = ["node_modules/.pnpm/lock.yaml"]
+[tasks.check]
+description = "Check commit messages and file formatting"
+run = [
+  { task = "check:commits" },
+  { task = "check:format" },
+]
+
+[tasks."check:commits"]
+file = "git::https://github.com/skriptfabrik/shared-mise-tasks.git//check/commits?ref=33a88090b87929d3809b102c4b51d517e05ffcd0" # v1.0.0
+
+[tasks."check:format"]
+description = "Check file formatting"
+run = "dprint check"
+
+[tasks.format]
+description = "Format files with dprint"
+run = "dprint fmt"
