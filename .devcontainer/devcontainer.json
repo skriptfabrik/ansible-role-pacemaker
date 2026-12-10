@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/devcontainers/spec/refs/heads/main/schemas/devContainer.base.schema.json",
   "name": "ansible-role-pacemaker",
   "image": "mcr.microsoft.com/vscode/devcontainers/base:ubuntu26.04",
-  "runArgs": ["--name", "ansible-role-pacemaker"],
+  "runArgs": ["--name", "ansible-role-pacemaker-${devcontainerId}"],
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:4": {
       "moby": false,
