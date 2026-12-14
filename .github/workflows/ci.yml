@@ -16,6 +16,37 @@ permissions:
   contents: read
 
 jobs:
+  detect-changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+
+    outputs:
+      ansible-files: ${{ steps.filter.outputs.ansible-files }}
+
+    steps:
+      - name: Detect changes
+        id: filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            ansible-files:
+              - .github/workflows/ci.yml
+              - defaults/**
+              - handlers/**
+              - meta/**
+              - molecule/**
+              - tasks/**
+              - templates/**
+              - vars/**
+              - .ansible-lint
+              - .python-version
+              - ansible.cfg
+              - pyproject.toml
+              - requirements.yml
+              - uv.lock
+
   check-commit-messages:
     name: Check Commit Messages
     if: ${{ github.actor != 'renovate[bot]' && github.actor != 'github-actions[bot]' }}
@@ -73,6 +104,9 @@ jobs:
     name: Lint Ansible Files
     runs-on: ubuntu-latest
 
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.ansible-files == 'true' }}
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -93,6 +127,10 @@ jobs:
   test:
     name: Test Ansible Role
     runs-on: ubuntu-latest
+
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.ansible-files == 'true' }}
+
     strategy:
       matrix:
         distro:
