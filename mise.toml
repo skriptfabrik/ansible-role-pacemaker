@@ -38,7 +38,7 @@ run = [
 ]
 
 [tasks."check:commits"]
-file = "git::https://github.com/skriptfabrik/shared-mise-tasks.git//check/commits?ref=33a88090b87929d3809b102c4b51d517e05ffcd0" # v1.0.0
+file = "git::https://github.com/skriptfabrik/shared-mise-tasks.git//check/commits?ref=68a53a2b2e7fe9b72bb65233602501fde9b799e9" # v1.1.1
 
 [tasks."check:format"]
 description = "Check file formatting"
